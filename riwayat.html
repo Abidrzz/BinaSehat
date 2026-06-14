@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pendaftaran - Puskesmas Bina Sehat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="min-h-screen">
+    <!-- Top navigation -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div>
+          <a href="{{ url_for('dashboard') }}" class="text-xl font-bold text-teal-700">Sistem Layanan Cerdas</a>
+          <p class="text-sm text-slate-500">Puskesmas Bina Sehat</p>
+        </div>
+        <nav class="hidden items-center gap-8 text-sm text-slate-600 md:flex">
+          <a href="{{ url_for('dashboard') }}" class="hover:text-teal-700">Dashboard</a>
+          <a href="{{ url_for('riwayat') }}" class="hover:text-teal-700">Riwayat</a>
+          <a href="{{ url_for('jadwal_dokter') }}" class="hover:text-teal-700">Jadwal Dokter</a>
+          <a href="#" class="hover:text-teal-700">Bantuan</a>
+        </nav>
+        <div class="md:hidden flex items-center gap-2">
+          <button class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 hover:bg-slate-200">
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900">Riwayat Pendaftaran</h1>
+        <p class="mt-2 text-slate-600">Lihat dan kelola riwayat pendaftaran Anda di Puskesmas Bina Sehat.</p>
+      </div>
+
+      <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/40">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold text-slate-900">Riwayat Pendaftaran Saya</h2>
+            <p class="mt-2 text-sm text-slate-600">Riwayat pendaftaran tersimpan di browser Anda. Cari dengan NIK untuk melihat status terbaru.</p>
+          </div>
+          <button id="history-refresh-btn" type="button" class="inline-flex items-center justify-center rounded-2xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700">Refresh Riwayat</button>
+        </div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div class="space-y-4">
+            <div id="user-history-summary" class="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">Belum ada riwayat pendaftaran di browser ini. Semua riwayat akan muncul setelah Anda mendaftar.</div>
+            <div id="user-history-list" class="space-y-3"></div>
+          </div>
+          <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+            <label class="block text-sm font-semibold text-slate-900">Cari dengan NIK</label>
+            <input id="history-search-nik" type="text" maxlength="16" placeholder="Masukkan 16 digit NIK" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100" />
+            <button id="history-search-btn" type="button" class="mt-4 w-full inline-flex items-center justify-center rounded-2xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700">Cari Riwayat</button>
+            <div id="history-search-result" class="mt-4 hidden rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/40">
+        <h2 class="text-xl font-semibold text-slate-900">Informasi Penting</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <h3 class="font-semibold text-slate-900">Cara Menggunakan Riwayat</h3>
+            <ul class="mt-2 space-y-2 text-sm text-slate-700 list-disc list-inside">
+              <li>Masukkan NIK 16 digit untuk melihat riwayat antrean pasien.</li>
+              <li>Riwayat disimpan secara lokal di browser Anda, bukan di server publik.</li>
+              <li>Klik "Refresh Riwayat" untuk memperbarui daftar dengan data terbaru dari server.</li>
+              <li>Jika status berubah, Anda dapat melihat informasi terbaru di halaman ini.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <h3 class="font-semibold text-slate-900">Status Antrean</h3>
+            <ul class="mt-2 space-y-2 text-sm text-slate-700">
+              <li><span class="font-semibold">Menunggu:</span> Pasien terdaftar dan menunggu panggilan dari poli.</li>
+              <li><span class="font-semibold">Sedang Dipanggil:</span> Nomor antrean sedang dipanggil, segera ke ruang/poli terkait.</li>
+              <li><span class="font-semibold">Selesai:</span> Pemeriksaan pasien telah selesai dan antrean ditutup.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const HISTORY_STORAGE_KEY = 'bina_sehat_user_history';
+
+    const getStoredHistory = () => {
+      try {
+        const stored = localStorage.getItem(HISTORY_STORAGE_KEY);
+        return stored ? JSON.parse(stored) : [];
+      } catch (err) {
+        return [];
+      }
+    };
+
+    const saveStoredHistory = (history) => {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(0, 20)));
+    };
+
+    const addHistoryEntry = (entry) => {
+      const history = getStoredHistory();
+      const existingIndex = history.findIndex((item) => item.nomor_antrian === entry.nomor_antrian);
+      if (existingIndex >= 0) {
+        history[existingIndex] = entry;
+      } else {
+        history.unshift(entry);
+      }
+      saveStoredHistory(history);
+      renderUserHistory(history);
+    };
+
+    const renderUserHistory = (history = getStoredHistory()) => {
+      const container = document.getElementById('user-history-list');
+      const summary = document.getElementById('user-history-summary');
+      if (!container || !summary) return;
+      if (!history.length) {
+        summary.textContent = 'Belum ada riwayat pendaftaran di browser ini. Semua riwayat akan muncul setelah Anda mendaftar.';
+        container.innerHTML = '';
+        return;
+      }
+      summary.textContent = `${history.length} riwayat terakhir tersimpan di browser ini.`;
+      container.innerHTML = history.map((item) => {
+        const statusLabel = item.status === 'waiting' ? 'Menunggu' : item.status === 'called' ? 'Sedang dipanggil' : 'Selesai';
+        const statusColor = item.status === 'waiting' ? 'bg-blue-50 text-blue-700' : item.status === 'called' ? 'bg-yellow-50 text-yellow-700' : 'bg-green-50 text-green-700';
+        return `
+          <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-semibold text-slate-900">${item.nomor_antrian} • ${item.poli}</p>
+                <p class="text-xs text-slate-500">${item.tanggal} • ${item.waktu_daftar}</p>
+              </div>
+              <span class="rounded-full ${statusColor} px-3 py-1 text-xs font-semibold">${statusLabel}</span>
+            </div>
+            <div class="mt-3 text-sm text-slate-600">
+              <p><strong>NIK:</strong> ${item.nik}</p>
+              <p class="mt-1"><strong>Nama:</strong> ${item.nama}</p>
+              <p class="mt-1"><strong>Jalur:</strong> ${item.jalur}</p>
+              <p class="mt-1"><strong>Keluhan:</strong> ${item.keluhan}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    };
+
+    const showHistorySearchResult = (content, isError = false) => {
+      const result = document.getElementById('history-search-result');
+      if (!result) return;
+      result.classList.remove('hidden', 'text-rose-700', 'bg-rose-50', 'border-rose-200', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+      result.classList.add(isError ? 'text-rose-700' : 'text-emerald-700');
+      result.style.backgroundColor = isError ? '#fef2f2' : '#ecfdf5';
+      result.style.borderColor = isError ? '#fecaca' : '#d1fae5';
+      result.innerHTML = content;
+    };
+
+    const fetchUserHistory = async (nik) => {
+      try {
+        const res = await fetch(`/api/riwayat/user?nik=${encodeURIComponent(nik)}`);
+        if (!res.ok) throw new Error('Gagal memuat data');
+        return await res.json();
+      } catch (error) {
+        return { sukses: false, msg: 'Gagal terhubung ke server.' };
+      }
+    };
+
+    const handleHistorySearch = async () => {
+      const nik = document.getElementById('history-search-nik')?.value.trim();
+      if (!nik || !/^[0-9]{16}$/.test(nik)) {
+        showHistorySearchResult('Isi NIK 16 digit yang valid terlebih dahulu.', true);
+        return;
+      }
+      const data = await fetchUserHistory(nik);
+      if (!data.sukses) {
+        showHistorySearchResult(data.msg || 'Riwayat tidak ditemukan.', true);
+        return;
+      }
+      addHistoryEntry(data.history);
+      showHistorySearchResult(`NIK <strong>${nik}</strong> berhasil ditemukan. Status: <strong>${data.history.status}</strong>.`);
+    };
+
+    document.getElementById('history-search-btn')?.addEventListener('click', handleHistorySearch);
+    document.getElementById('history-refresh-btn')?.addEventListener('click', () => renderUserHistory(getStoredHistory()));
+    
+    window.addEventListener('load', () => {
+      renderUserHistory();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Flask
+Flask-APScheduler
+Flask-Login
+Flask-SQLAlchemy
+Werkzeug

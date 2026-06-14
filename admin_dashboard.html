@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Bina Sehat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Header Styles */
+        .admin-header {
+            background: white;
+            padding: 24px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .admin-header-title {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .admin-header-title .label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .admin-header-title h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* Queue Cards Section */
+        .queue-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .queue-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .queue-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        /* Card Header */
+        .card-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .card-title .emoji {
+            font-size: 20px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .badge-teal {
+            background: #ccfbf1;
+            color: #0d9488;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.85;
+            }
+        }
+
+        /* Table Styles */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .queue-table {
+            width: 100%;
+            border-collapse: collapse;
+            padding: 0;
+        }
+
+        .queue-table thead {
+            background: #f1f5f9;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .queue-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .queue-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .queue-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .queue-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Patient Number */
+        .patient-number {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 15px;
+            min-width: 70px;
+        }
+
+        /* Patient Info */
+        .patient-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .patient-nik {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Age */
+        .patient-age {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        /* Time */
+        .patient-time {
+            color: #64748b;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        /* Status Badge in Table */
+        .status-label {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-waiting {
+            background: #fef9c3;
+            color: #92400e;
+        }
+
+        .status-called {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-skipped {
+            background: #fde68a;
+            color: #92400e;
+        }
+
+        .status-dirawat {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .status-selesai {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            white-space: nowrap;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-panggil {
+            background: #3b82f6;
+        }
+
+        .btn-panggil:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-selesai {
+            background: #10b981;
+        }
+
+        .btn-selesai:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-lewati {
+            background: #f59e0b;
+        }
+
+        .btn-lewati:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-buang {
+            background: #ef4444;
+        }
+
+        .btn-buang:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-hadir {
+            background: #8b5cf6;
+        }
+
+        .btn-hadir:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 380px;
+        }
+
+        .toast {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        .toast-action {
+            background: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .toast-action:hover {
+            background: #16a34a;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .action-buttons {
+                gap: 4px;
+            }
+
+            .action-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .queue-table th,
+            .queue-table td {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+
+        /* Row Flash Animation */
+        .row-flash {
+            animation: flashRow 0.8s ease;
+        }
+
+        @keyframes flashRow {
+            0% { background: #fef9c3; }
+            100% { background: transparent; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="admin-header-title">
+            <span class="label">Dashboard Admin</span>
+            <h1>Dashboard Admin - Bina Sehat</h1>
+        </div>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Queue Section -->
+        <div class="queue-section">
+            <!-- Poli Umum -->
+            <div class="queue-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="emoji">🩺</span>
+                        Antrean Poli Umum (Kode A)
+                    </h2>
+                    <div class="status-badge badge-blue">
+                        <span id="dipanggil-umum">Antrean saat ini A-000</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">NO ANTREAN</th>
+                                <th style="width: 200px;">NAMA / NIK</th>
+                                <th style="width: 90px;">UMUR</th>
+                                <th style="width: 140px;">WAKTU</th>
+                                <th style="width: 110px;">STATUS</th>
+                                <th style="width: auto;">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-umum">
+                            <tr>
+                                <td colspan="6" class="empty-state"><p>Tidak ada pasien</p></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Poli Anak -->
+            <div class="queue-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="emoji">👶</span>
+                        Antrean Poli Anak (Kode B)
+                    </h2>
+                    <div class="status-badge badge-teal">
+                        <span id="dipanggil-anak">Antrean saat ini B-000</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">NO ANTREAN</th>
+                                <th style="width: 200px;">NAMA / NIK</th>
+                                <th style="width: 90px;">UMUR</th>
+                                <th style="width: 140px;">WAKTU</th>
+                                <th style="width: 110px;">STATUS</th>
+                                <th style="width: auto;">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-anak">
+                            <tr>
+                                <td colspan="6" class="empty-state"><p>Tidak ada pasien</p></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Poli Lansia -->
+            <div class="queue-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="emoji">👵</span>
+                        Antrean Poli Lansia (Kode C)
+                    </h2>
+                    <div class="status-badge badge-green">
+                        <span id="dipanggil-lansia">Antrean saat ini C-000</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">NO ANTREAN</th>
+                                <th style="width: 200px;">NAMA / NIK</th>
+                                <th style="width: 90px;">UMUR</th>
+                                <th style="width: 140px;">WAKTU</th>
+                                <th style="width: 110px;">STATUS</th>
+                                <th style="width: auto;">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-lansia">
+                            <tr>
+                                <td colspan="6" class="empty-state"><p>Tidak ada pasien</p></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- IGD -->
+            <div class="queue-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="emoji">🚑</span>
+                        Pasien IGD (Darurat)
+                    </h2>
+                    <div class="status-badge badge-red">
+                        <span id="kamar-tersedia">Kamar Tersedia: 4</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">NO ANTREAN</th>
+                                <th style="width: 200px;">NAMA / NIK</th>
+                                <th style="width: 90px;">UMUR</th>
+                                <th style="width: 140px;">WAKTU</th>
+                                <th style="width: 110px;">STATUS</th>
+                                <th style="width: auto;">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-igd">
+                            <tr>
+                                <td colspan="6" class="empty-state"><p>Tidak ada pasien</p></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let allQueueData = [];
+        let previousSnapshot = {};
+        const poliConfig = {
+            'Poli Umum': { id: 'umum', emoji: '🩺', code: 'A', badge: 'blue' },
+            'Poli Anak': { id: 'anak', emoji: '👶', code: 'B', badge: 'teal' },
+            'Poli Lansia': { id: 'lansia', emoji: '👵', code: 'C', badge: 'green' },
+            'IGD': { id: 'igd', emoji: '🚑', code: 'IGD', badge: 'red' }
+        };
+
+        // Toast Notification
+        function showToast(message, actionText, actionCallback) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            const msg = document.createElement('span');
+            msg.className = 'toast-message';
+            msg.textContent = message;
+            toast.appendChild(msg);
+
+            if (actionText && typeof actionCallback === 'function') {
+                const btn = document.createElement('button');
+                btn.className = 'toast-action';
+                btn.textContent = actionText;
+                btn.onclick = () => {
+                    actionCallback();
+                    container.removeChild(toast);
+                };
+                toast.appendChild(btn);
+            }
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) container.removeChild(toast);
+            }, 7000);
+        }
+
+        // Get Current Called Patient for each Poli
+        function getCurrentCalledNumber(poli) {
+            const patients = allQueueData.filter(p => p.poli === poli && p.status === 'called');
+            return patients.length > 0 ? patients[0].nomor_antrian : `${poliConfig[poli].code}-000`;
+        }
+
+        // Render table rows
+        function renderTableRows(poli) {
+            const config = poliConfig[poli];
+            const tbody = document.getElementById(`tbody-${config.id}`);
+            const patients = allQueueData.filter(p => p.poli === poli);
+
+            if (patients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><p>Tidak ada pasien</p></td></tr>';
+                return;
+            }
+
+            const isIGD = poli.includes('IGD');
+            tbody.innerHTML = patients.map(p => {
+                const changed = previousSnapshot[p.nomor_antrian] && 
+                    previousSnapshot[p.nomor_antrian].status !== p.status;
+                const flashClass = changed ? 'row-flash' : '';
+
+                let statusLabel = '';
+                if (p.status === 'waiting') {
+                    statusLabel = '<span class="status-label status-waiting">Menunggu</span>';
+                } else if (p.status === 'called') {
+                    statusLabel = '<span class="status-label status-called">Dipanggil</span>';
+                } else if (p.status === 'dirawat') {
+                    statusLabel = '<span class="status-label status-dirawat">Terisi</span>';
+                } else if (p.status === 'skipped') {
+                    statusLabel = '<span class="status-label status-skipped">Lewat</span>';
+                } else if (p.status === 'selesai') {
+                    statusLabel = '<span class="status-label status-selesai">Selesai</span>';
+                } else {
+                    statusLabel = '<span class="status-label status-selesai">Selesai</span>';
+                }
+
+                let actionButtons = '';
+                if (isIGD) {
+                    if (p.status === 'dirawat') {
+                        actionButtons = `
+                            <button class="action-btn btn-selesai" onclick="tandaiSelesai('${p.nomor_antrian}')">Selesai</button>
+                            <button class="action-btn btn-buang" onclick="buangPasien('${p.nomor_antrian}')">Buang</button>
+                        `;
+                    } else {
+                        actionButtons = `
+                            <button class="action-btn btn-hadir" onclick="panggilPasien('${p.nomor_antrian}')">Hadir</button>
+                            <button class="action-btn btn-selesai" onclick="tandaiSelesai('${p.nomor_antrian}')">Selesai</button>
+                            <button class="action-btn btn-buang" onclick="buangPasien('${p.nomor_antrian}')">Buang</button>
+                        `;
+                    }
+                } else {
+                    // Regular Polies: Panggil, Selesai, Lewati, Buang
+                    const panggilText = p.status === 'waiting' || p.status === 'skipped' ? 'Panggil' : 'Panggil Ulang';
+                    actionButtons = `
+                        <button class="action-btn btn-panggil" onclick="panggilPasien('${p.nomor_antrian}')">${panggilText}</button>
+                        <button class="action-btn btn-selesai" onclick="tandaiSelesai('${p.nomor_antrian}')">Selesai</button>
+                        <button class="action-btn btn-lewati" onclick="skipPasien('${p.nomor_antrian}')">Lewati</button>
+                        <button class="action-btn btn-buang" onclick="buangPasien('${p.nomor_antrian}')">Buang</button>
+                    `;
+                }
+
+                return `
+                    <tr class="${flashClass}">
+                        <td><span class="patient-number">${p.nomor_antrian}</span></td>
+                        <td>
+                            <div class="patient-info">
+                                <span class="patient-name">${p.nama}</span>
+                                <span class="patient-nik">${p.nik}</span>
+                            </div>
+                        </td>
+                        <td><span class="patient-age">${p.umur} Tahun</span></td>
+                        <td><span class="patient-time">${p.waktu_daftar}</span></td>
+                        <td>${statusLabel}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${actionButtons}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update all badges
+        function updateBadges() {
+            document.getElementById('dipanggil-umum').textContent = `Antrean saat ini ${getCurrentCalledNumber('Poli Umum')}`;
+            document.getElementById('dipanggil-anak').textContent = `Antrean saat ini ${getCurrentCalledNumber('Poli Anak')}`;
+            document.getElementById('dipanggil-lansia').textContent = `Antrean saat ini ${getCurrentCalledNumber('Poli Lansia')}`;
+            
+            // IGD: Count occupied rooms only
+            const igdPatients = allQueueData.filter(p => p.poli.includes('IGD') && p.status === 'dirawat');
+            const igd_max = 5;
+            const available = Math.max(0, igd_max - igdPatients.length);
+            document.getElementById('kamar-tersedia').textContent = `Kamar Tersedia: ${available}`;
+        }
+
+        // Refresh data from server
+        async function refreshAdminData() {
+            try {
+                const res = await fetch('/api/admin/queue');
+                if (res.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const data = await res.json();
+                if (!data.sukses) return;
+
+                // Update snapshot
+                const snapshot = {};
+                data.antrean.forEach(p => {
+                    snapshot[p.nomor_antrian] = { status: p.status };
+                });
+                previousSnapshot = {...previousSnapshot, ...snapshot};
+
+                allQueueData = data.antrean;
+                updateBadges();
+
+                // Render all tables
+                Object.keys(poliConfig).forEach(poli => {
+                    renderTableRows(poli);
+                });
+            } catch (err) {
+                console.error('Failed to refresh data', err);
+            }
+        }
+
+        function speak(text, onEnd) {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEnd === 'function') onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'id-ID';
+            msg.rate = 0.95;
+            msg.volume = 1;
+            msg.onend = () => { if (typeof onEnd === 'function') onEnd(); };
+            msg.onerror = () => { if (typeof onEnd === 'function') onEnd(); };
+            window.speechSynthesis.speak(msg);
+        }
+
+        // Panggil Pasien
+        async function panggilPasien(nomorAntrian) {
+            try {
+                const res = await fetch('/api/admin/panggil', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nomor_antrian: nomorAntrian })
+                });
+                if (res.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const result = await res.json();
+                if (result.sukses) {
+                        const label = result.poli && result.poli.startsWith('IGD') ? 'IGD' : result.poli || 'poli';
+                    const speechText = result.poli && result.poli.startsWith('IGD')
+                        ? `Nomor antrean ${result.nomor_antrian} mohon menuju ke ${label}.`
+                        : `Nomor antrean ${result.nomor_antrian} silakan menuju ke ${label}.`;
+                    const message = result.poli && result.poli.startsWith('IGD') ? `IGD Terisi: ${result.nomor_antrian}` : `Antrean saat ini: ${result.nomor_antrian}`;
+                    showToast(message);
+                    speak(speechText);
+                    refreshAdminData();
+                } else {
+                    alert(result.msg || 'Gagal memanggil pasien');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan');
+            }
+        }
+
+        // Tandai Selesai
+        async function tandaiSelesai(nomorAntrian) {
+            try {
+                const res = await fetch('/api/cek_dokter', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nomor_antrian: nomorAntrian })
+                });
+                if (res.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const result = await res.json();
+                if (result.sukses) {
+                    showToast(`Pasien ${nomorAntrian} ditandai selesai`);
+                    refreshAdminData();
+                } else {
+                    alert(result.msg || 'Gagal memperbarui status');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan');
+            }
+        }
+
+        // Skip Pasien
+        async function skipPasien(nomorAntrian) {
+            try {
+                const res = await fetch('/api/admin/skip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nomor_antrian: nomorAntrian })
+                });
+                if (res.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const result = await res.json();
+                if (result.sukses) {
+                    showToast(`Pasien ${nomorAntrian} dilewati dan dipindahkan ke antrian paling bawah`);
+                    refreshAdminData();
+                } else {
+                    alert(result.msg || 'Gagal melewati pasien');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan');
+            }
+        }
+
+        // Buang Pasien
+        async function buangPasien(nomorAntrian) {
+            if (!confirm(`Buang antrean pasien ${nomorAntrian}?`)) return;
+            try {
+                const res = await fetch('/api/admin/buang', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nomor_antrian: nomorAntrian })
+                });
+                if (res.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const result = await res.json();
+                if (result.sukses) {
+                    showToast(`Pasien ${nomorAntrian} dibatalkan`);
+                    refreshAdminData();
+                } else {
+                    alert(result.msg || 'Gagal membatalkan pasien');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshAdminData();
+            setInterval(refreshAdminData, 3000);
+        });
+    </script>
+</body>
+</html>

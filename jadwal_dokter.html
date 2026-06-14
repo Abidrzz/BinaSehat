@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Dokter - Puskesmas Bina Sehat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="min-h-screen">
+    <!-- Top navigation -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div>
+          <a href="{{ url_for('dashboard') }}" class="text-xl font-bold text-teal-700">Sistem Layanan Cerdas</a>
+          <p class="text-sm text-slate-500">Puskesmas Bina Sehat</p>
+        </div>
+        <nav class="hidden items-center gap-8 text-sm text-slate-600 md:flex">
+          <a href="{{ url_for('dashboard') }}" class="hover:text-teal-700">Dashboard</a>
+          <a href="{{ url_for('riwayat') }}" class="hover:text-teal-700">Riwayat</a>
+          <a href="{{ url_for('jadwal_dokter') }}" class="hover:text-teal-700">Jadwal Dokter</a>
+          <a href="#" class="hover:text-teal-700">Bantuan</a>
+        </nav>
+        <div class="md:hidden flex items-center gap-2">
+          <button class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 hover:bg-slate-200">
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900">Jadwal Dokter</h1>
+        <p class="mt-2 text-slate-600">Lihat jadwal dokter dan layanan di Puskesmas Bina Sehat.</p>
+      </div>
+
+      <div class="glass rounded-3xl p-8">
+        <div class="text-center py-12">
+          <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <h2 class="text-2xl font-semibold text-slate-900 mb-2">Jadwal Dokter</h2>
+          <p class="text-slate-600">Berikut jadwal layanan poli di Puskesmas Bina Sehat.</p>
+        </div>
+        <div class="mt-8 overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600">
+                <th class="px-4 py-3 text-left font-semibold">Poli</th>
+                <th class="px-4 py-3 text-left font-semibold">Hari</th>
+                <th class="px-4 py-3 text-left font-semibold">Jam</th>
+                <th class="px-4 py-3 text-left font-semibold">Catatan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-white">
+                <td class="px-4 py-4 font-semibold text-slate-900">Poli Umum</td>
+                <td class="px-4 py-4 text-slate-600">Senin–Sabtu</td>
+                <td class="px-4 py-4 text-slate-600">07:00–15:00</td>
+                <td class="px-4 py-4 text-slate-600">Pendaftaran online hingga 13:30</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="px-4 py-4 font-semibold text-slate-900">Poli Anak</td>
+                <td class="px-4 py-4 text-slate-600">Senin–Jumat</td>
+                <td class="px-4 py-4 text-slate-600">08:00–15:00</td>
+                <td class="px-4 py-4 text-slate-600">Layanan anak dan balita</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="px-4 py-4 font-semibold text-slate-900">Poli Lansia</td>
+                <td class="px-4 py-4 text-slate-600">Senin, Rabu, Jumat</td>
+                <td class="px-4 py-4 text-slate-600">08:00–15:00</td>
+                <td class="px-4 py-4 text-slate-600">Layanan untuk pasien lansia</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-8 text-center">
+          <a href="{{ url_for('dashboard') }}" class="inline-flex items-center justify-center rounded-2xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700">
+            Kembali ke Dashboard
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
